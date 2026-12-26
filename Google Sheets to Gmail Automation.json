@@ -1,0 +1,152 @@
+{
+  "name": "Google Sheets to Gmail Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5001da5a-933f-43bc-8554-fd8e8c619b90",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ijFGkT8xqhEZNd6HzGukUDD9CPohASMxoKVFvDzMYPc",
+          "mode": "list",
+          "cachedResultName": "CAIE_Automation_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ijFGkT8xqhEZNd6HzGukUDD9CPohASMxoKVFvDzMYPc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ijFGkT8xqhEZNd6HzGukUDD9CPohASMxoKVFvDzMYPc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3d5432ac-e5d2-42b7-bf64-5125c3c6356e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RC3thHb1seOfraAW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "963ec2b5-b335-4887-91a4-5034a1ecf1af",
+              "name": "subject",
+              "value": "Data Summary from Google Sheet",
+              "type": "string"
+            },
+            {
+              "id": "a1a81c88-c0b3-4db0-b9d6-baf1c3b12e25",
+              "name": "body",
+              "value": "={{\n'<p>Dear Team,</p>' +\n'<p>Please find below the summary of the information retrieved from Google Sheets.</p>' +\n'<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse:collapse;width:100%;\">' +\n'<tr style=\"background-color:#e8f0e8;\">' +\n'<th>Name</th><th>Course</th><th>Status</th></tr>' +\n$input.all().map(item =>\n'<tr><td>' + item.json.Name +\n'</td><td>' + item.json.Course +\n'</td><td>' + item.json.Status +\n'</td></tr>'\n).join('') +\n'</table>' +\n'<p>Regards,<br>Prakash</p>'\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "88f37194-944e-4b00-8fa4-adb41143a9f0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "prakash180@gmail.com",
+        "subject": "=  {{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f3b3a9e7-faba-4d91-a8c1-22c53ed83afa",
+      "name": "Send a message",
+      "webhookId": "77bd01fb-aa29-4bf0-96ee-f0471f1ded5f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TCmbo0VMlhtzu1l2",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1b0a7c3f-d0ca-43fc-86b6-172b426cbe45",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c82bc8690bb5be4608f7439d6c2a0b56f8dee32c73f1202da39fe46fd49c0aa"
+  },
+  "nodeGroups": [],
+  "id": "gPpjaoAcsPaZDjrb",
+  "tags": []
+}
